@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@yield('title', 'JejakDana') · JejakDana {{ config('jejakdana.kelurahan') }}</title>
+<meta name="description" content="Lacak dana kelurahan per tahap proyek, bandingkan klaim pelaksana dengan kondisi lapangan, dan kirim bukti sebagai warga.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/jejakdana.css') }}">
+@stack('head')
+</head>
+<body>
+<a class="skip" href="#isi">Langsung ke isi</a>
+<header class="nav">
+    <a class="brand" href="{{ route('beranda') }}"><span class="mark" aria-hidden="true">J</span>JejakDana</a>
+    <nav aria-label="Menu utama">
+        <a href="{{ route('beranda') }}" @class(['on' => request()->routeIs('beranda')])>Beranda</a>
+        <a href="{{ route('proyek.index') }}" @class(['on' => request()->routeIs('proyek.*')])>Proyek</a>
+        <a href="{{ route('peta') }}" @class(['on' => request()->routeIs('peta')])>Peta</a>
+        <a href="{{ route('laporan.index') }}" @class(['on' => request()->routeIs('laporan.index', 'laporan.lacak')])>Laporan warga</a>
+        <a href="{{ route('metodologi') }}" @class(['on' => request()->routeIs('metodologi')])>Metodologi</a>
+    </nav>
+    <a class="btn" href="{{ route('laporan.create') }}">Lapor temuan</a>
+</header>
+
+<main id="isi">
+    @if (session('ok'))
+        <div class="flash" role="status">{{ session('ok') }}</div>
+    @endif
+    @yield('content')
+</main>
+
+<footer class="foot">
+    <span>JejakDana · prototipe Techcomfest 2027 · Kelurahan {{ config('jejakdana.kelurahan') }}, Kec. {{ config('jejakdana.kecamatan') }}, {{ config('jejakdana.kabupaten') }}</span>
+    <span>Angka proyek adalah simulasi. <a href="{{ route('metodologi') }}">Baca metodologi</a> · <a href="{{ route('admin.login') }}">Admin</a></span>
+</footer>
+@stack('scripts')
+</body>
+</html>

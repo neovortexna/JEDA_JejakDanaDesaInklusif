@@ -1,31 +1,43 @@
 <?php
 
+use App\Http\Controllers\AdminAkunController;
+use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PetaController;
 use App\Http\Controllers\ProyekController;
 use App\Http\Middleware\AdminOnly;
+use App\Http\Middleware\BukanAdmin;
 use Illuminate\Support\Facades\Route;
 
+// ===== PUBLIK (warga, tanpa login) =====
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::get('/proyek', [ProyekController::class, 'index'])->name('proyek.index');
 Route::get('/proyek/{proyek}', [ProyekController::class, 'show'])->name('proyek.show');
 Route::get('/peta', PetaController::class)->name('peta');
 
 Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
-Route::get('/lapor', [LaporanController::class, 'create'])->name('laporan.create');
-Route::post('/lapor', [LaporanController::class, 'store'])->middleware('throttle:5,1')->name('laporan.store');
 Route::get('/lacak', [LaporanController::class, 'lacak'])->name('laporan.lacak');
+
+// Kirim laporan: hanya warga. Admin dialihkan ke daftar verifikasi.
+Route::middleware(BukanAdmin::class)->group(function () {
+    Route::get('/lapor', [LaporanController::class, 'create'])->name('laporan.create');
+    Route::post('/lapor', [LaporanController::class, 'store'])->middleware('throttle:5,1')->name('laporan.store');
+});
 
 Route::view('/metodologi', 'metodologi')->name('metodologi');
 
+// ===== ADMIN KELURAHAN =====
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/masuk', [AdminController::class, 'loginForm'])->name('login');
-    Route::post('/masuk', [AdminController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
+    // Login terpisah dari warga
+    Route::get('/masuk', [AdminAuthController::class, 'form'])->name('login');
+    Route::post('/masuk', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
 
+    // Wajib login admin
     Route::middleware(AdminOnly::class)->group(function () {
-        Route::post('/keluar', [AdminController::class, 'logout'])->name('logout');
+        Route::post('/keluar', [AdminAuthController::class, 'logout'])->name('logout');
+
         Route::get('/', [AdminController::class, 'index'])->name('index');
         Route::get('/laporan', [AdminController::class, 'laporan'])->name('laporan');
         Route::patch('/laporan/{laporan}', [AdminController::class, 'laporanUpdate'])->name('laporan.update');
@@ -33,5 +45,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/proyek/{proyek}/dokumen', [AdminController::class, 'dokumenStore'])->name('dokumen.store');
         Route::post('/proyek/{proyek}/termin', [AdminController::class, 'terminStore'])->name('termin.store');
         Route::post('/proyek/{proyek}/maju', [AdminController::class, 'tahapMaju'])->name('tahap.maju');
+
+        // Akun admin
+        Route::get('/akun', [AdminAkunController::class, 'index'])->name('akun');
+        Route::patch('/akun/password', [AdminAkunController::class, 'ubahPassword'])->name('akun.password');
+        Route::post('/akun', [AdminAkunController::class, 'tambah'])->name('akun.store');
+        Route::delete('/akun/{admin}', [AdminAkunController::class, 'hapus'])->name('akun.destroy');
     });
 });
